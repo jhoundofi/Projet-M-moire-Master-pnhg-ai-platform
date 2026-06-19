@@ -1,0 +1,224 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "PNHG AI Platform Overview",
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "10s",
+    "panels": [
+      {
+        "type": "graph",
+        "title": "Flask App Request Rate",
+        "gridPos": {
+          "x": 0,
+          "y": 0,
+          "width": 12,
+          "height": 8
+        },
+        "targets": [
+          {
+            "expr": "rate(http_requests_total[5m])",
+            "legendFormat": "{{instance}} - {{method}} {{endpoint}}",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Requests per second",
+            "max": null,
+            "min": 0,
+            "show": true
+          },
+          {
+            "show": false
+          }
+        ]
+      },
+      {
+        "type": "singlestat",
+        "title": "Weaviate Status",
+        "gridPos": {
+          "x": 12,
+          "y": 0,
+          "width": 6,
+          "height": 4
+        },
+        "targets": [
+          {
+            "expr": "up{job=\"weaviate\"}",
+            "legendFormat": "{{instance}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "labels": false
+          },
+          "orientation": "auto",
+          "textMode": "value",
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto"
+        }
+      },
+      {
+        "type": "singlestat",
+        "title": "Redis Status",
+        "gridPos": {
+          "x": 18,
+          "y": 0,
+          "width": 6,
+          "height": 4
+        },
+        "targets": [
+          {
+            "expr": "up{job=\"redis\"}",
+            "legendFormat": "{{instance}}",
+            "refId": "A"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {
+                  "color": "red",
+                  "value": null
+                },
+                {
+                  "color": "green",
+                  "value": 1
+                }
+              ]
+            },
+            "mappings": [],
+            "thresholds": {
+              "mode": "absolute"
+            }
+          },
+          "overrides": []
+        },
+        "options": {
+          "reduceOptions": {
+            "calcs": [
+              "lastNotNull"
+            ],
+            "values": false,
+            "labels": false
+          },
+          "orientation": "auto",
+          "textMode": "value",
+          "colorMode": "value",
+          "graphMode": "none",
+          "justifyMode": "auto"
+        }
+      },
+      {
+        "type": "graph",
+        "title": "Request Duration",
+        "gridPos": {
+          "x": 0,
+          "y": 8,
+          "width": 12,
+          "height": 8
+        },
+        "targets": [
+          {
+            "expr": "http_request_duration_seconds_sum",
+            "legendFormat": "{{instance}} - {{method}} {{endpoint}} (sum)",
+            "refId": "A"
+          },
+          {
+            "expr": "http_request_duration_seconds_count",
+            "legendFormat": "{{instance}} - {{method}} {{endpoint}} (count)",
+            "refId": "B"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Seconds",
+            "max": null,
+            "min": 0,
+            "show": true
+          },
+          {
+            "show": false
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "custom": {}
+          },
+          "overrides": []
+        }
+      },
+      {
+        "type": "graph",
+        "title": "Memory Usage",
+        "gridPos": {
+          "x": 12,
+          "y": 8,
+          "width": 12,
+          "height": 8
+        },
+        "targets": [
+          {
+            "expr": "process_resident_memory_bytes",
+            "legendFormat": "{{instance}}",
+            "refId": "A"
+          }
+        ],
+        "yAxes": [
+          {
+            "label": "Bytes",
+            "max": null,
+            "min": 0,
+            "show": true
+          },
+          {
+            "show": false
+          }
+        ]
+      }
+    ],
+    "templating": {
+      "list": []
+    },
+    "annotations": {
+      "list": []
+    }
+  },
+  "overwrite": true
+}

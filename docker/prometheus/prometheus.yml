@@ -1,0 +1,37 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Scrape Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Scrape the Flask application (chatbot-a and chatbot-b)
+  - job_name: 'flask_app'
+    static_configs:
+      - targets: ['chatbot-a:5000', 'chatbot-b:5000']
+
+  # Scrape Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+
+  # Scrape Postgres (if exporter is available, otherwise we might need to add one)
+  # For now, we'll skip direct Postgres scraping and rely on application metrics
+  # In a production setup, you'd use postgres_exporter
+
+  # Scrape Weaviate (if metrics endpoint is available)
+  - job_name: 'weaviate'
+    static_configs:
+      - targets: ['weaviate:8080']
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          # - alertmanager:9093
+
+rule_files:
+  # - "alert_rules.yml"

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot B - Assistance IT Interne PNHG</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 70vh;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            word-wrap: break-word;
+        }
+        .user-message {
+            background-color: #28a745;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        .bot-message {
+            background-color: #e9ecef;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 20px;
+            outline: none;
+            font-size: 16px;
+        }
+        .chat-input button {
+            margin-left: 10px;
+            padding: 12px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .chat-input button:hover {
+            background-color: #1e7e34;
+        }
+        .loading {
+            font-style: italic;
+            color: #6c757d;
+        }
+        .ticket-info {
+            background-color: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chatbot B - Assistance IT Interne</h1>
+    <p>Décrivez votre problème informatique pour obtenir de l'aide.</p>
+
+    <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+            <!-- Messages will be inserted here -->
+        </div>
+        <div class="chat-input">
+            <input type="text" id="userInput" placeholder="Décrivez votre problème informatique...">
+            <button id="sendButton">Envoyer</button>
+        </div>
+    </div>
+
+    <script>
+        // Chatbot B frontend logic
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+
+        // Generate a temporary user ID for demo purposes
+        const userId = 'temp-user-' + Math.random().toString(36).substr(2, 9);
+        let sessionId = null;
+
+        // Add a message to the chat
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+            messageDiv.textContent = content;
+            chatMessages.appendChild(messageDiv);
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Show loading indicator
+        function showLoading() {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message bot-message loading';
+            loadingDiv.id = 'loadingIndicator';
+            loadingDiv.textContent = 'Le chatbot analyse votre problème...';
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Hide loading indicator
+        function hideLoading() {
+            const loadingDiv = document.getElementById('loadingIndicator');
+            if (loadingDiv) {
+                loadingDiv.remove();
+            }
+        }
+
+        // Show ticket info
+        function showTicketInfo(ticketId) {
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'ticket-info';
+            infoDiv.innerHTML = `<strong>Ticket créé:</strong> ${ticketId}<br>Un technicien vous contactera bientôt.`;
+            chatMessages.appendChild(infoDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Send message to backend
+        async function sendMessage() {
+            const messageText = userInput.value.trim();
+            if (!messageText) return;
+
+            // Disable input while sending
+            userInput.disabled = true;
+            sendButton.disabled = true;
+
+            // Add user message to chat
+            addMessage(messageText, true);
+            userInput.value = '';
+
+            // Show loading
+            showLoading();
+
+            try {
+                // Call the backend API
+                const response = await fetch('/api/chatbot-b/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        user_info: {
+                            nom: 'Utilisateur',
+                            prenom: 'Interne',
+                            email: `user-${userId}@pnhg.local`,
+                            profil: 'collaborateur interne',
+                            departement: 'IT',
+                            poste: 'Utilisateur',
+                            profil_technique: 'DEBUTANT'
+                        },
+                        message: messageText,
+                        session_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                // Hide loading
+                hideLoading();
+
+                if (response.ok) {
+                    // Save session ID for future messages
+                    if (!sessionId) {
+                        sessionId = data.session_id;
+                    }
+
+                    // Add bot message
+                    addMessage(data.message, false);
+
+                    // Show ticket info
+                    if (data.ticket_id) {
+                        showTicketInfo(data.ticket_id);
+                    }
+                } else {
+                    addMessage('Erreur: ' + (data.error || 'Quelque chose s\\'est mal passé.'), false);
+                }
+            } catch (error) {
+                hideLoading();
+                addMessage('Erreur de connexion: ' + error.message, false);
+            } finally {
+                // Re-enable input
+                userInput.disabled = false;
+                sendButton.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Event listeners
+        sendButton.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Focus on input when page loads
+        userInput.focus();
+
+        // Add initial welcome message
+        addMessage('Bonjour ! Je suis le Chatbot B de PNHG, votre assistant IT interne. Décrivez votre problème informatique et je vous aiderai à le résoudre.', false);
+    </script>
+</body>
+</html>
